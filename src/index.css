@@ -1,0 +1,659 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================================
+ * Quiet Utility Design System — Minimalist Apple / Linear Aesthetic
+ * - Zero ambient color blobs, zero glass blur noise, zero heavy shadows
+ * - Restrained Color Hierarchy: neutral controls + vivid colored icons;
+ *   solid pure type color reserved ONLY for selected keys & 4× critical alerts
+ * - Single selector specificity across Light & Dark via CSS custom properties
+ * ========================================================================== */
+:root {
+  --bg-canvas: #f7f7f8;
+  --bg-surface: #ffffff;
+  --bg-control: #f2f3f5;
+  --bg-well: #eceef1;
+  --bg-hover: #e6e8ed;
+  --bg-segment-active: #ffffff;
+
+  --border-line: rgba(17, 24, 39, 0.08);
+  --border-strong: rgba(17, 24, 39, 0.16);
+
+  --ink-primary: #111318;
+  --ink-secondary: #4b5563;
+  --ink-muted: #7c8493;
+
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.085);
+  --accent-border: rgba(37, 99, 235, 0.28);
+
+  --tone-danger: #dc2626;
+  --tone-warn: #d97706;
+  --tone-good: #0d9488;
+  --tone-great: #059669;
+  --tone-immune: #4f46e5;
+
+  /* Matrix semantic cell tokens */
+  --matrix-2x-bg: #0d9488;
+  --matrix-2x-ink: #ffffff;
+  --matrix-half-bg: #fef3c7;
+  --matrix-half-ink: #b45309;
+  --matrix-0x-bg: #1e2433;
+  --matrix-0x-ink: #f8fafc;
+
+  /* Subtle elevation */
+  --shadow-popover:
+    0 4px 16px -2px rgba(17, 24, 39, 0.08),
+    0 18px 40px -10px rgba(17, 24, 39, 0.14);
+  --shadow-segment: 0 1px 2px rgba(17, 24, 39, 0.08);
+
+  /* Tactile 18-Type Key Parameters (neutral unselected -> flat solid selected) */
+  --key-selected-border-mix: #000000;
+  --key-selected-shadow: rgba(17, 24, 39, 0.16);
+}
+
+html.dark {
+  --bg-canvas: #0b0c0f;
+  --bg-surface: #14161b;
+  --bg-control: #1c1f26;
+  --bg-well: #0f1116;
+  --bg-hover: #252933;
+  --bg-segment-active: #272b36;
+
+  --border-line: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.17);
+
+  --ink-primary: #f3f4f6;
+  --ink-secondary: #9ca3af;
+  --ink-muted: #70788a;
+
+  --accent: #60a5fa;
+  --accent-soft: rgba(96, 165, 250, 0.13);
+  --accent-border: rgba(96, 165, 250, 0.36);
+
+  --tone-danger: #f87171;
+  --tone-warn: #fbbf24;
+  --tone-good: #2dd4bf;
+  --tone-great: #34d399;
+  --tone-immune: #818cf8;
+
+  /* Matrix semantic cell tokens (dark) */
+  --matrix-2x-bg: #117a6b;
+  --matrix-2x-ink: #ecfdf5;
+  --matrix-half-bg: #3b260b;
+  --matrix-half-ink: #fcd34d;
+  --matrix-0x-bg: #2e324a;
+  --matrix-0x-ink: #e2e8f0;
+
+  /* Subtle elevation (dark) */
+  --shadow-popover:
+    0 8px 24px -4px rgba(0, 0, 0, 0.52),
+    0 24px 48px -12px rgba(0, 0, 0, 0.68);
+  --shadow-segment: 0 1px 2px rgba(0, 0, 0, 0.42);
+
+  /* Tactile 18-Type Key Parameters (dark) */
+  --key-selected-border-mix: #ffffff;
+  --key-selected-shadow: rgba(0, 0, 0, 0.48);
+}
+
+@theme {
+  --font-display: "Outfit", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --font-sans: "Outfit", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-control: var(--bg-control);
+  --color-well: var(--bg-well);
+  --color-hover: var(--bg-hover);
+  --color-line: var(--border-line);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-border: var(--accent-border);
+  --color-danger: var(--tone-danger);
+  --color-warn: var(--tone-warn);
+  --color-good: var(--tone-good);
+  --color-great: var(--tone-great);
+  --color-immune: var(--tone-immune);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+  }
+
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Clean flat single-elevation surface */
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-line);
+}
+
+.sheet-popover {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-popover);
+}
+
+.segment-active {
+  background-color: var(--bg-segment-active);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-segment);
+}
+
+.toggle-active {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.keycap {
+  background-color: var(--bg-control);
+  border: 1px solid var(--border-line);
+}
+
+/* Matrix semantic cells */
+.matrix-cell-2x {
+  background-color: var(--matrix-2x-bg);
+  color: var(--matrix-2x-ink);
+}
+
+.matrix-cell-half {
+  background-color: var(--matrix-half-bg);
+  color: var(--matrix-half-ink);
+}
+
+.matrix-cell-0x {
+  background-color: var(--matrix-0x-bg);
+  color: var(--matrix-0x-ink);
+}
+
+/* ============================================================================
+ * Minimalist 18-Type Tactile Key
+ * Unselected: Pure neutral surface + crisp colored icon (zero rainbow clutter)
+ * Selected:   Pure flat solid type color + internal corner index (zero ring bleed)
+ * ========================================================================== */
+.type-key {
+  background-color: var(--bg-control);
+  border-color: var(--border-line);
+  color: var(--ink-primary);
+  box-shadow: 0 0 0 0 transparent;
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 120ms ease,
+    box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 140ms ease;
+}
+
+.type-key:hover {
+  background-color: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+
+.type-key:active {
+  transform: scale(0.96);
+  transition-duration: 70ms;
+}
+
+.type-key[data-preview="true"] {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.type-key[data-selected="true"] {
+  background-color: var(--tc);
+  border-color: color-mix(in srgb, var(--tc) 84%, var(--key-selected-border-mix));
+  color: var(--tc-text);
+  box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--tc) 44%, var(--key-selected-shadow));
+}
+
+.type-key[data-selected="true"]:hover {
+  background-color: var(--tc);
+  border-color: color-mix(in srgb, var(--tc) 84%, var(--key-selected-border-mix));
+  filter: brightness(1.03);
+}
+
+.type-key[data-selected="true"]:active {
+  transform: scale(0.96);
+  transition-duration: 70ms;
+}
+
+.type-key[data-replacing="true"] {
+  opacity: 0.42;
+}
+
+.type-key__icon {
+  background-color: var(--tc);
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease;
+}
+
+.type-key[data-selected="true"] .type-key__icon {
+  background-color: transparent;
+  transform: scale(1.12);
+}
+
+.type-key__order {
+  opacity: 0;
+  transform: scale(0.7);
+  transition:
+    opacity 130ms ease,
+    transform 170ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.type-key[data-selected="true"] .type-key__order {
+  opacity: 0.85;
+  transform: scale(1);
+}
+
+/* Bottom sheet / popover entrance animation */
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sheet-enter {
+  animation: sheetSlideUp 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ============================================================================
+ * Adaptive Viewport Shell (Height-Aware 100dvh + Portrait / Split-Landscape)
+ * - Portrait mobile: 100dvh locked shell -> fixed 6×3 keypad top + scrolling result bottom
+ * - Landscape phone / Tablet / PC: 100dvh 2-column split workbench -> 3×6 keypad left + scrolling result right
+ * - Short heights (max-height: 700px / 500px): auto-tightens header, key height & padding
+ * ========================================================================== */
+:root {
+  --header-h: 44px;
+  --key-h: 44px;
+  --utility-bar-h: 36px;
+  --keypad-col-w: 296px;
+  --shell-px: 10px;
+  --shell-py: 8px;
+  --pane-gap: 8px;
+}
+
+.app-shell {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.app-main {
+  flex: 1 1 0%;
+  min-height: 0;
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: var(--shell-py) var(--shell-px);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Portrait default: Keypad fixed on top, Result fills remaining height and scrolls inside */
+.app-workspace {
+  flex: 1 1 0%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pane-gap);
+}
+
+.keypad-pane {
+  flex-shrink: 0;
+  position: relative;
+}
+
+.keypad-scroll {
+  overflow: visible;
+}
+
+.result-pane {
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: max(4px, env(safe-area-inset-bottom));
+}
+
+/* Portrait 6×3 vertical keys */
+.keypad-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.keypad-key {
+  height: var(--key-h);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 2px;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 11px;
+}
+
+.keypad-key__icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+}
+
+.keypad-key__order {
+  right: 4px;
+  top: 2px;
+  font-size: 9px;
+}
+
+.keypad-caption {
+  display: none;
+}
+
+.desktop-footer-hint {
+  display: none;
+}
+
+/* Portrait Utility Sheet: native mobile Bottom Sheet */
+.utility-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background-color: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(1px);
+}
+
+.utility-sheet-panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  max-height: 76dvh;
+  border-radius: 22px 22px 0 0;
+  border-bottom: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.utility-sheet-handle {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 4px;
+}
+
+/* ============================================================================
+ * Split Workbench Mode: Landscape Phone (>= 560px landscape), Tablet (>= 768px), PC
+ * ========================================================================== */
+@media (min-width: 768px), (orientation: landscape) and (min-width: 560px) {
+  :root {
+    --header-h: 46px;
+    --key-h: 36px;
+    --utility-bar-h: 36px;
+    --keypad-col-w: 268px;
+    --shell-px: 14px;
+    --shell-py: 10px;
+    --pane-gap: 14px;
+  }
+
+  .app-workspace {
+    display: grid;
+    grid-template-columns: var(--keypad-col-w) minmax(0, 1fr);
+    align-items: stretch;
+    gap: var(--pane-gap);
+  }
+
+  .keypad-pane {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .keypad-scroll {
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .result-pane {
+    height: 100%;
+    padding-bottom: 8px;
+  }
+
+  /* Split mode switches keypad to 3×6 horizontal keys */
+  .keypad-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .keypad-key {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 0 8px;
+    text-align: left;
+    font-size: 12px;
+  }
+
+  .keypad-key__icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+  }
+
+  .keypad-key__order {
+    right: 6px;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    font-size: 10px;
+  }
+
+  /* Utility Sheet floats beside left keypad — full height available, never clips, keeps 18 keys visible */
+  .utility-sheet-backdrop {
+    display: none;
+  }
+
+  .utility-sheet-panel {
+    position: absolute;
+    left: calc(100% + var(--pane-gap));
+    right: auto;
+    top: 0;
+    bottom: auto;
+    z-index: 35;
+    width: min(392px, calc(100vw - var(--keypad-col-w) - var(--shell-px) * 2 - var(--pane-gap)));
+    max-height: 100%;
+    border-radius: 16px;
+    border-bottom: 1px solid var(--border-strong);
+    padding-bottom: 0;
+  }
+
+  .utility-sheet-handle {
+    display: none;
+  }
+}
+
+/* Tablet & Small Desktop (768px+) */
+@media (min-width: 768px) {
+  :root {
+    --header-h: 48px;
+    --key-h: 38px;
+    --utility-bar-h: 38px;
+    --keypad-col-w: 296px;
+    --shell-px: 20px;
+    --shell-py: 16px;
+    --pane-gap: 18px;
+  }
+}
+
+/* Full Desktop PC (1024px+) */
+@media (min-width: 1024px) {
+  :root {
+    --key-h: 40px;
+    --utility-bar-h: 40px;
+    --keypad-col-w: 364px;
+    --shell-px: 24px;
+    --shell-py: 20px;
+    --pane-gap: 24px;
+  }
+
+  .keypad-grid {
+    gap: 8px;
+  }
+
+  .keypad-key {
+    gap: 8px;
+    padding: 0 10px;
+    border-radius: 12px;
+    font-size: 13px;
+  }
+
+  .keypad-key__icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .keypad-key__order {
+    right: 8px;
+    font-size: 11px;
+  }
+
+  .keypad-caption {
+    display: flex;
+  }
+
+  .desktop-footer-hint {
+    display: flex;
+  }
+}
+
+/* ============================================================================
+ * Height-Adaptive Compression Tiers (Short Phones, Split Windows, Landscape Phones)
+ * ========================================================================== */
+@media (max-height: 700px) {
+  :root {
+    --header-h: 40px;
+    --key-h: 38px;
+    --utility-bar-h: 34px;
+    --shell-py: 6px;
+    --pane-gap: 6px;
+  }
+
+  .keypad-caption,
+  .desktop-footer-hint {
+    display: none;
+  }
+}
+
+@media (max-height: 540px) {
+  :root {
+    --header-h: 38px;
+    --key-h: 31px;
+    --utility-bar-h: 32px;
+    --shell-py: 6px;
+    --pane-gap: 10px;
+  }
+
+  .keypad-grid {
+    gap: 4px;
+  }
+
+  .keypad-key {
+    padding: 0 6px;
+    gap: 5px;
+    font-size: 11px;
+    border-radius: 8px;
+  }
+
+  .keypad-key__icon {
+    width: 17px;
+    height: 17px;
+    border-radius: 4px;
+  }
+}
+
+/* Subtle slim scrollbars inside panes */
+.result-pane,
+.keypad-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.result-pane::-webkit-scrollbar,
+.keypad-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.result-pane::-webkit-scrollbar-track,
+.keypad-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.result-pane::-webkit-scrollbar-thumb,
+.keypad-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
