@@ -23,8 +23,9 @@ import {
 } from "./utils/effectiveness";
 
 export function App() {
-  const initialUrl = parseUrlState(window.location.search);
-  const hadInitialQuery = window.location.search.length > 0;
+  const initialUrl = parseUrlState(window.location.hash, window.location.search);
+  const hadInitialUrlState =
+    window.location.hash.length > 1 || window.location.search.length > 1;
 
   const { themeMode, setThemeMode } = useTheme();
   const [mode, setMode] = useState<AppViewMode>(initialUrl.mode ?? "defense");
@@ -49,7 +50,7 @@ export function App() {
   const [hoveredGridType, setHoveredGridType] = useState<PokemonTypeKey | null>(null);
 
   const shareTimerRef = useRef<number | null>(null);
-  const hasUserInteractedRef = useRef(hadInitialQuery);
+  const hasUserInteractedRef = useRef(hadInitialUrlState);
 
   const activeTypes = mode === "attack" ? attackTypes : defenseTypes;
   const maxSelection = mode === "attack" ? 4 : 2;
@@ -64,7 +65,7 @@ export function App() {
     [selectionScopeKey],
   );
 
-  // Sync URL only after explicit user interaction
+  // Sync client-side hash URL only after explicit user interaction (never touches query string)
   useEffect(() => {
     if (!hasUserInteractedRef.current) return;
     try {
@@ -76,6 +77,19 @@ export function App() {
       // Ignore history restrictions in sandboxed iframes
     }
   }, [mode, defenseTypes, attackTypes, ability]);
+
+  // Keep state synced when a user navigates or pastes a new #hash link in the same tab
+  useEffect(() => {
+    const onHashChange = () => {
+      const parsed = parseUrlState(window.location.hash);
+      if (parsed.mode) setMode(parsed.mode);
+      if (parsed.defenseTypes) setDefenseTypes(parsed.defenseTypes);
+      if (parsed.attackTypes) setAttackTypes(parsed.attackTypes);
+      setAbility(parsed.ability ?? "none");
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
 
   useEffect(() => {
     return () => {

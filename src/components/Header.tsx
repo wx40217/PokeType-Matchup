@@ -47,7 +47,7 @@ export function Header({
           className="inline-flex h-full shrink-0 items-center gap-2 text-left whitespace-nowrap transition-opacity hover:opacity-75"
         >
           <img
-            src="/assets/logo.svg"
+            src="/assets/pokeball-logo.svg"
             alt=""
             width={20}
             height={20}

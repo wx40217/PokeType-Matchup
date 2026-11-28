@@ -384,8 +384,8 @@ export interface UrlAppState {
   ability: DefensiveAbilityId;
 }
 
-export function parseUrlState(search: string): Partial<UrlAppState> {
-  const params = new URLSearchParams(search);
+function parseParamsString(raw: string): Partial<UrlAppState> {
+  const params = new URLSearchParams(raw);
   const rawMode = params.get("mode");
   const mode: AppViewMode | undefined =
     rawMode === "defense" || rawMode === "attack" || rawMode === "matrix"
@@ -393,7 +393,7 @@ export function parseUrlState(search: string): Partial<UrlAppState> {
       : undefined;
 
   const rawTypes = (params.get("types") ?? "")
-    .split(",")
+    .split(/[,\-_+]/)
     .map((s) => s.trim().toLowerCase())
     .filter((s): s is PokemonTypeKey => VALID_TYPE_SET.has(s));
 
@@ -415,18 +415,69 @@ export function parseUrlState(search: string): Partial<UrlAppState> {
   return result;
 }
 
+export function parseUrlState(hash: string, search = ""): Partial<UrlAppState> {
+  const cleanedHash = hash.replace(/^#\/?/, "").trim();
+
+  if (cleanedHash) {
+    // Support query-like hash (#mode=defense&types=bug-fire)
+    if (cleanedHash.includes("=")) {
+      return parseParamsString(cleanedHash);
+    }
+
+    // Clean path-like hash: #defense/bug-fire or #defense/dragon-ground/levitate or #matrix
+    const [rawMode, rawTypesPart = "", rawAbility = "none"] = cleanedHash.split("/");
+    const mode: AppViewMode | undefined =
+      rawMode === "defense" || rawMode === "attack" || rawMode === "matrix"
+        ? rawMode
+        : undefined;
+
+    const uniqueTypes = [
+      ...new Set(
+        rawTypesPart
+          .split(/[,\-_+]/)
+          .map((s) => s.trim().toLowerCase())
+          .filter((s): s is PokemonTypeKey => VALID_TYPE_SET.has(s)),
+      ),
+    ];
+
+    const ability: DefensiveAbilityId = VALID_ABILITY_SET.has(rawAbility)
+      ? (rawAbility as DefensiveAbilityId)
+      : "none";
+
+    const result: Partial<UrlAppState> = {};
+    if (mode) result.mode = mode;
+    if (mode === "attack") {
+      if (uniqueTypes.length > 0) result.attackTypes = uniqueTypes.slice(0, 4);
+    } else if (uniqueTypes.length > 0) {
+      result.defenseTypes = uniqueTypes.slice(0, 2);
+    }
+    if (ability !== "none") result.ability = ability;
+    return result;
+  }
+
+  // Backward compatibility for legacy ?mode=... query links
+  if (search) {
+    return parseParamsString(search);
+  }
+
+  return {};
+}
+
 export function buildShareUrl(state: UrlAppState): string {
   const url = new URL(window.location.href);
   url.search = "";
-  url.searchParams.set("mode", state.mode);
+
+  const segments: string[] = [state.mode];
   if (state.mode === "defense" && state.defenseTypes.length > 0) {
-    url.searchParams.set("types", state.defenseTypes.join(","));
+    segments.push(state.defenseTypes.join("-"));
     if (state.ability !== "none") {
-      url.searchParams.set("ability", state.ability);
+      segments.push(state.ability);
     }
   } else if (state.mode === "attack" && state.attackTypes.length > 0) {
-    url.searchParams.set("types", state.attackTypes.join(","));
+    segments.push(state.attackTypes.join("-"));
   }
+
+  url.hash = `#${segments.join("/")}`;
   return url.toString();
 }
 
