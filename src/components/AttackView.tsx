@@ -178,8 +178,14 @@ export function AttackView({
   ].filter((seg) => seg.count > 0);
 
   const renderBucketItems = (bucket: (typeof scopedBuckets)[number]) => {
-    const isQuad = bucket.multiplier === 4;
-    const plateVariant = isQuad ? "solid" : "neutral";
+    const plateVariant =
+      bucket.multiplier === 4
+        ? "solid"
+        : bucket.multiplier === 0
+          ? "immune"
+          : bucket.multiplier === 0.25
+            ? "tinted"
+            : "neutral";
     const bucketId = `${selectionKey}:${scope}:${bucket.multiplier}`;
     const isExpanded =
       Boolean(expandedBuckets[bucketId]) ||
@@ -497,26 +503,39 @@ export function AttackView({
             </div>
           ) : (
             <div className="space-y-2 sm:space-y-3">
-              {blindBuckets.map((bucket) => {
-                const semantic = getMultiplierSemantic(bucket.multiplier, "attack");
-                const count = bucket.single.length + bucket.dual.length;
-                return (
-                  <div
-                    key={bucket.multiplier}
-                    className="grid grid-cols-[44px_minmax(0,1fr)] items-start gap-2 sm:grid-cols-[54px_minmax(0,1fr)] sm:gap-2.5"
-                  >
-                    <div className="flex h-7 items-center sm:h-8">
-                      <span
-                        title={`${semantic.label}（${count}）`}
-                        className={`font-mono text-[16px] font-bold leading-none tracking-tight tabular-nums sm:text-[19px] ${TONE_CLASSES[semantic.tone]}`}
-                      >
-                        {formatMultiplierText(bucket.multiplier)}
-                      </span>
+              {(() => {
+                const hasImmuneBlind = blindBuckets.some((b) => b.multiplier === 0);
+                return blindBuckets.map((bucket) => {
+                  const semantic = getMultiplierSemantic(bucket.multiplier, "attack");
+                  const count = bucket.single.length + bucket.dual.length;
+                  const isImmune = bucket.multiplier === 0;
+                  const isQuadResist = bucket.multiplier === 0.25;
+                  const railScale = isImmune
+                    ? "text-[19px] sm:text-[22px]"
+                    : isQuadResist && !hasImmuneBlind
+                      ? "text-[19px] sm:text-[22px]"
+                      : isQuadResist
+                        ? "text-[17px] sm:text-[20px]"
+                        : "text-[16px] sm:text-[19px]";
+
+                  return (
+                    <div
+                      key={bucket.multiplier}
+                      className="grid grid-cols-[44px_minmax(0,1fr)] items-start gap-2 sm:grid-cols-[54px_minmax(0,1fr)] sm:gap-2.5"
+                    >
+                      <div className="flex h-7 items-center sm:h-8">
+                        <span
+                          title={`${semantic.label}（${count}）`}
+                          className={`font-mono font-bold leading-none tracking-tight tabular-nums ${railScale} ${TONE_CLASSES[semantic.tone]}`}
+                        >
+                          {formatMultiplierText(bucket.multiplier)}
+                        </span>
+                      </div>
+                      {renderBucketItems(bucket)}
                     </div>
-                    {renderBucketItems(bucket)}
-                  </div>
-                );
-              })}
+                  );
+                });
+              })()}
             </div>
           )}
 

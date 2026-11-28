@@ -50,6 +50,17 @@
   /* Tactile 18-Type Key Parameters (neutral unselected -> flat solid selected) */
   --key-selected-border-mix: #000000;
   --key-selected-shadow: rgba(17, 24, 39, 0.16);
+
+  /* Graded Result Plate Tokens (0× immune & ¼× tinted) */
+  --plate-immune-bg: #1f2433;
+  --plate-immune-hover: #2a3044;
+  --plate-immune-border: rgba(17, 24, 39, 0.24);
+  --plate-immune-ink: #f8fafc;
+  --plate-immune-sub: rgba(248, 250, 252, 0.65);
+
+  --plate-tinted-bg-pct: 12%;
+  --plate-tinted-hover-pct: 20%;
+  --plate-tinted-border-pct: 42%;
 }
 
 html.dark {
@@ -94,6 +105,17 @@ html.dark {
   /* Tactile 18-Type Key Parameters (dark) */
   --key-selected-border-mix: #ffffff;
   --key-selected-shadow: rgba(0, 0, 0, 0.48);
+
+  /* Graded Result Plate Tokens (dark) */
+  --plate-immune-bg: #262b3e;
+  --plate-immune-hover: #303750;
+  --plate-immune-border: rgba(129, 140, 248, 0.42);
+  --plate-immune-ink: #eef2ff;
+  --plate-immune-sub: rgba(238, 242, 255, 0.65);
+
+  --plate-tinted-bg-pct: 18%;
+  --plate-tinted-hover-pct: 26%;
+  --plate-tinted-border-pct: 50%;
 }
 
 @theme {
@@ -201,6 +223,45 @@ html.dark {
 .matrix-cell-0x {
   background-color: var(--matrix-0x-bg);
   color: var(--matrix-0x-ink);
+}
+
+/* Graded Result Plate Variants: 0× immune (hard-stop contrast) & ¼× tinted (secondary wall) */
+.plate-immune {
+  background-color: var(--plate-immune-bg);
+  border-color: var(--plate-immune-border);
+  color: var(--plate-immune-ink);
+}
+
+.plate-immune:hover {
+  background-color: var(--plate-immune-hover);
+}
+
+.plate-tinted {
+  background-color: color-mix(in srgb, var(--tc) var(--plate-tinted-bg-pct), var(--bg-surface));
+  border-color: color-mix(in srgb, var(--tc) var(--plate-tinted-border-pct), var(--border-line));
+  color: var(--ink-primary);
+}
+
+.plate-tinted:hover {
+  background-color: color-mix(in srgb, var(--tc) var(--plate-tinted-hover-pct), var(--bg-surface));
+}
+
+.plate-tinted-dual {
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--tc) var(--plate-tinted-bg-pct), var(--bg-surface)),
+    color-mix(in srgb, var(--tc2) var(--plate-tinted-bg-pct), var(--bg-surface))
+  );
+  border-color: color-mix(in srgb, var(--tc) var(--plate-tinted-border-pct), var(--border-line));
+  color: var(--ink-primary);
+}
+
+.plate-tinted-dual:hover {
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--tc) var(--plate-tinted-hover-pct), var(--bg-surface)),
+    color-mix(in srgb, var(--tc2) var(--plate-tinted-hover-pct), var(--bg-surface))
+  );
 }
 
 /* ============================================================================

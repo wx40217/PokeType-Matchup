@@ -47,11 +47,10 @@ export function Header({
           className="inline-flex h-full shrink-0 items-center gap-2 text-left whitespace-nowrap transition-opacity hover:opacity-75"
         >
           <img
-            src="/assets/favicon.png"
+            src="/assets/logo.svg"
             alt=""
             width={20}
             height={20}
-            referrerPolicy="no-referrer"
             className="h-5 w-5 shrink-0 object-contain"
           />
           <span className="text-[14px] font-bold tracking-tight text-ink sm:text-[15px]">

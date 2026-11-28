@@ -286,54 +286,89 @@ export function DefenseView({
 
         {/* Resistances & Immunities */}
         <div className="px-3 py-2.5 sm:p-5">
-          <div className="mb-2 flex items-baseline justify-between gap-2 sm:mb-3">
-            <h3 className="text-xs font-bold tracking-tight text-good sm:text-[13px]">
-              抗性 & 免疫 · 尽量避开
-            </h3>
-            <span className="font-mono text-sm font-bold leading-none tabular-nums text-good sm:text-base">
-              {defendTotal}
-            </span>
-          </div>
+          {(() => {
+            const immuneBucket = defendBuckets.find((b) => b.multiplier === 0);
+            const quadResistBucket = defendBuckets.find((b) => b.multiplier === 0.25);
+            const hasImmune = Boolean(immuneBucket);
+            const highlights: string[] = [];
+            if (immuneBucket) highlights.push(`${immuneBucket.types.length}免疫`);
+            if (quadResistBucket) highlights.push(`${quadResistBucket.types.length}×¼倍`);
 
-          {defendBuckets.length === 0 ? (
-            <div className="py-4 text-center text-xs font-medium text-ink-muted sm:py-8">
-              当前组合没有抗性或免疫属性
-            </div>
-          ) : (
-            <div className="space-y-2 sm:space-y-3">
-              {defendBuckets.map((bucket) => {
-                const semantic = getMultiplierSemantic(bucket.multiplier, "defense");
-                return (
-                  <div
-                    key={bucket.multiplier}
-                    className="grid grid-cols-[44px_minmax(0,1fr)] items-start gap-2 sm:grid-cols-[54px_minmax(0,1fr)] sm:gap-2.5"
-                  >
-                    <div className="flex h-7 items-center sm:h-8">
-                      <span
-                        title={`${semantic.label}（${bucket.types.length}）`}
-                        className={`font-mono text-[16px] font-bold leading-none tracking-tight tabular-nums sm:text-[19px] ${TONE_CLASSES[semantic.tone]}`}
-                      >
-                        {formatMultiplierText(bucket.multiplier)}
+            return (
+              <>
+                <div className="mb-2 flex items-baseline justify-between gap-2 sm:mb-3">
+                  <div className="flex items-baseline gap-2">
+                    <h3 className="text-xs font-bold tracking-tight text-good sm:text-[13px]">
+                      抗性 & 免疫 · 尽量避开
+                    </h3>
+                    {highlights.length > 0 && (
+                      <span className="font-mono text-[11px] font-semibold tabular-nums text-ink-muted">
+                        含 {highlights.join(" · ")}
                       </span>
-                    </div>
-
-                    <div className="flex flex-wrap gap-1.5">
-                      {bucket.types.map((attackerKey) => (
-                        <SingleTypePlate
-                          key={attackerKey}
-                          typeKey={attackerKey}
-                          variant="neutral"
-                          size="md"
-                          onClick={() => onInspectAttacker(attackerKey)}
-                          title={`点击反查「${TYPE_MAP[attackerKey].label}」攻击打击面`}
-                        />
-                      ))}
-                    </div>
+                    )}
                   </div>
-                );
-              })}
-            </div>
-          )}
+                  <span className="font-mono text-sm font-bold leading-none tabular-nums text-good sm:text-base">
+                    {defendTotal}
+                  </span>
+                </div>
+
+                {defendBuckets.length === 0 ? (
+                  <div className="py-4 text-center text-xs font-medium text-ink-muted sm:py-8">
+                    当前组合没有抗性或免疫属性
+                  </div>
+                ) : (
+                  <div className="space-y-2 sm:space-y-3">
+                    {defendBuckets.map((bucket) => {
+                      const semantic = getMultiplierSemantic(bucket.multiplier, "defense");
+                      const isImmune = bucket.multiplier === 0;
+                      const isQuadResist = bucket.multiplier === 0.25;
+                      const plateVariant = isImmune
+                        ? "immune"
+                        : isQuadResist
+                          ? "tinted"
+                          : "neutral";
+                      const railScale = isImmune
+                        ? "text-[19px] sm:text-[22px]"
+                        : isQuadResist && !hasImmune
+                          ? "text-[19px] sm:text-[22px]"
+                          : isQuadResist
+                            ? "text-[17px] sm:text-[20px]"
+                            : "text-[16px] sm:text-[19px]";
+
+                      return (
+                        <div
+                          key={bucket.multiplier}
+                          className="grid grid-cols-[44px_minmax(0,1fr)] items-start gap-2 sm:grid-cols-[54px_minmax(0,1fr)] sm:gap-2.5"
+                        >
+                          <div className="flex h-7 items-center sm:h-8">
+                            <span
+                              title={`${semantic.label}（${bucket.types.length}）`}
+                              className={`font-mono font-bold leading-none tracking-tight tabular-nums ${railScale} ${TONE_CLASSES[semantic.tone]}`}
+                            >
+                              {formatMultiplierText(bucket.multiplier)}
+                            </span>
+                          </div>
+
+                          <div className="flex flex-wrap gap-1.5">
+                            {bucket.types.map((attackerKey) => (
+                              <SingleTypePlate
+                                key={attackerKey}
+                                typeKey={attackerKey}
+                                variant={plateVariant}
+                                size="md"
+                                onClick={() => onInspectAttacker(attackerKey)}
+                                title={`点击反查「${TYPE_MAP[attackerKey].label}」攻击打击面`}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </>
+            );
+          })()}
         </div>
       </div>
 

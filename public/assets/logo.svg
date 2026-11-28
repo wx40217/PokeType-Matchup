@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <defs>
+    <clipPath id="ball">
+      <circle cx="16" cy="16" r="13.5" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#ball)">
+    <rect x="2" y="2" width="28" height="14" fill="#E5484D" />
+    <rect x="2" y="16" width="28" height="14" fill="#F4F5F7" />
+    <rect x="2" y="14.5" width="28" height="3" fill="#1D2230" />
+  </g>
+  <circle cx="16" cy="16" r="13.5" stroke="#1D2230" stroke-width="2.2" />
+  <circle cx="16" cy="16" r="4.6" fill="#FFFFFF" stroke="#1D2230" stroke-width="2.2" />
+  <circle cx="16" cy="16" r="1.6" fill="#1D2230" opacity="0.22" />
+</svg>

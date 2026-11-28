@@ -2,6 +2,8 @@ import { useState } from "react";
 import { X } from "lucide-react";
 import { TYPE_MAP, type PokemonTypeKey } from "../data/typeChart";
 
+export type TypePlateVariant = "solid" | "immune" | "tinted" | "neutral";
+
 export function TypeIcon({
   typeKey,
   size = 16,
@@ -43,7 +45,7 @@ export function TypeIcon({
 
 interface SingleTypePlateProps {
   typeKey: PokemonTypeKey;
-  variant?: "solid" | "neutral";
+  variant?: TypePlateVariant;
   onClick?: () => void;
   onRemove?: () => void;
   title?: string;
@@ -116,8 +118,8 @@ export function SingleTypePlate({
     );
   }
 
-  // Restrained Neutral Variant: flat neutral surface + vivid colored icon square
-  const neutralSizing =
+  // Framed icon-square variants: immune (0×), tinted (¼×), neutral (baseline)
+  const framedSizing =
     size === "lg"
       ? "h-8 pl-1.5 pr-2.5 text-xs gap-1.5 rounded-lg sm:h-9 sm:pr-3 sm:text-[13px] sm:gap-2 sm:rounded-xl"
       : size === "sm"
@@ -129,15 +131,30 @@ export function SingleTypePlate({
       : "h-5 w-5 rounded-[5px] sm:h-[22px] sm:w-[22px] sm:rounded-md";
   const iconSize = size === "sm" ? 11 : 12;
 
+  const surfaceClasses =
+    variant === "immune"
+      ? "plate-immune"
+      : variant === "tinted"
+        ? "plate-tinted"
+        : "border-line bg-control text-ink hover:border-line-strong hover:bg-hover";
+
+  const subLabelClasses =
+    variant === "immune"
+      ? "text-[11px] font-normal text-[var(--plate-immune-sub)]"
+      : "text-[11px] font-normal text-ink-muted";
+
   return (
     <button
       type="button"
       onClick={onClick}
       title={title}
-      className={`inline-flex items-center border border-line bg-control font-semibold leading-none text-ink whitespace-nowrap transition-colors duration-150 ${neutralSizing} ${
-        onClick
-          ? "cursor-pointer hover:border-line-strong hover:bg-hover active:scale-[0.97]"
-          : "cursor-default"
+      style={
+        variant === "tinted"
+          ? ({ "--tc": info.color } as React.CSSProperties)
+          : undefined
+      }
+      className={`inline-flex items-center border font-semibold leading-none whitespace-nowrap transition-colors duration-150 ${framedSizing} ${surfaceClasses} ${
+        onClick ? "cursor-pointer active:scale-[0.97]" : "cursor-default"
       }`}
     >
       <span
@@ -147,16 +164,14 @@ export function SingleTypePlate({
         <TypeIcon typeKey={typeKey} size={iconSize} />
       </span>
       <span>{info.label}</span>
-      {subLabel && (
-        <span className="text-[11px] font-normal text-ink-muted">· {subLabel}</span>
-      )}
+      {subLabel && <span className={subLabelClasses}>· {subLabel}</span>}
     </button>
   );
 }
 
 interface DualTypePlateProps {
   types: [PokemonTypeKey, PokemonTypeKey];
-  variant?: "solid" | "neutral";
+  variant?: TypePlateVariant;
   onClick?: () => void;
   title?: string;
   bestMove?: PokemonTypeKey;
@@ -181,7 +196,7 @@ export function DualTypePlate({
         type="button"
         onClick={onClick}
         title={title}
-        className="inline-flex h-8 items-stretch overflow-hidden rounded-lg text-xs font-semibold leading-none whitespace-nowrap transition-transform duration-150 hover:brightness-105 active:scale-[0.97] cursor-pointer"
+        className="inline-flex h-7 items-stretch overflow-hidden rounded-lg text-xs font-semibold leading-none whitespace-nowrap transition-transform duration-150 hover:brightness-105 active:scale-[0.97] cursor-pointer sm:h-8"
       >
         <span
           className="inline-flex items-center gap-1 px-2"
@@ -209,12 +224,29 @@ export function DualTypePlate({
     );
   }
 
+  const surfaceClasses =
+    variant === "immune"
+      ? "plate-immune"
+      : variant === "tinted"
+        ? "plate-tinted-dual"
+        : "border-line bg-control text-ink hover:border-line-strong hover:bg-hover";
+
+  const subLabelClasses =
+    variant === "immune"
+      ? "text-[11px] font-normal text-[var(--plate-immune-sub)]"
+      : "text-[11px] font-normal text-ink-muted";
+
   return (
     <button
       type="button"
       onClick={onClick}
       title={title}
-      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-control pl-1.5 pr-2.5 text-xs font-semibold leading-none text-ink whitespace-nowrap transition-colors duration-150 hover:border-line-strong hover:bg-hover active:scale-[0.97] cursor-pointer"
+      style={
+        variant === "tinted"
+          ? ({ "--tc": first.color, "--tc2": second.color } as React.CSSProperties)
+          : undefined
+      }
+      className={`inline-flex h-7 items-center gap-1.5 rounded-lg border pl-1 pr-2 text-xs font-semibold leading-none whitespace-nowrap transition-colors duration-150 active:scale-[0.97] cursor-pointer sm:h-8 sm:pl-1.5 sm:pr-2.5 ${surfaceClasses}`}
     >
       <span className="inline-flex items-center gap-0.5">
         <span
@@ -235,7 +267,7 @@ export function DualTypePlate({
       </span>
       {showBestMove && moveInfo && (
         <span
-          className="text-[11px] font-normal text-ink-muted"
+          className={subLabelClasses}
           title={`最佳克制招式：${moveInfo.label}`}
         >
           · {moveInfo.shortLabel}
